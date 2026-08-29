@@ -1,0 +1,34 @@
+# Netlify deployment configuration for Field Ops Portal
+# This file tells Netlify how to build and deploy this Next.js app.
+
+[build]
+  command = "prisma generate && next build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  DATABASE_URL = "file:./db/custom.db"
+
+# CRITICAL: Environment variables for Netlify FUNCTIONS at RUNTIME must be
+# declared here (not just under [build.environment], which is build-time only).
+# These are the defaults that make the app work out-of-the-box on Netlify.
+# Override ADMIN_PASSWORD in the Netlify dashboard for production security.
+[functions.environment]
+  NODE_VERSION = "20"
+  DATABASE_URL = "file:./db/custom.db"
+  ADMIN_USERNAME = "Solsubhsaw"
+  ADMIN_PASSWORD = "Subhsaw@801503"
+
+# Use the official Next.js Runtime plugin — converts every
+# `src/app/api/**/route.ts` into a Netlify Function automatically.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[functions]
+  # CRITICAL: Use "nft" (Node File Trace) instead of "esbuild".
+  # esbuild tree-shakes away Prisma's native engine binary, causing
+  # "Cannot find engine" errors at runtime. nft traces all required
+  # files including .node binaries and includes them in the function bundle.
+  node_bundler = "nft"
+  # Increase function timeout (requires Netlify Pro for >10s):
+  # timeout = 26
